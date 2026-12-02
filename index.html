@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4A3525">
+    <title>PESTHREE-SMASA | Digital Bakehouse</title>
+    
+    <!-- Menghubungkan identitas aplikasi HP (PWA) -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
+    
+    <!-- Font bulat dan ramah bertema bakery dari Google Fonts -->
+    <link href="https://googleapis.com" rel="stylesheet">
+    
+    <!-- Menghubungkan file desain CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- 1. SIDEBAR KIRI: Menu Ruangan & Playlist Spotify -->
+        <aside class="sidebar-left" id="sidebarLeft">
+            <div class="brand-header">
+                <div class="brand-title-row">
+                    <h2>🥐 PESTHREE-SMASA</h2>
+                    <button class="close-sidebar-btn" id="closeSidebarBtn">✕</button>
+                </div>
+                <span class="subtitle">Artisan Class Bakehouse</span>
+            </div>
+
+            <nav class="channel-list">
+                <p class="menu-label">MENU HARI INI</p>
+                <button class="channel-btn active" data-channel="pengumuman">
+                    <span>📢 pengumuman-hangat</span>
+                    <span class="notif-dot" id="dot-pengumuman"></span>
+                </button>
+                <button class="channel-btn" data-channel="obrolan">
+                    <span>☕ meja-obrolan</span>
+                    <span class="notif-dot" id="dot-obrolan"></span>
+                </button>
+                <button class="channel-btn" data-channel="tugas">
+                    <span>🧁 resep-pr</span>
+                    <span class="notif-dot" id="dot-tugas"></span>
+                </button>
+                <button class="channel-btn" data-channel="momen">
+                    <span>📸 etalase-momen</span>
+                </button>
+            </nav>
+
+            <!-- Tombol Install Aplikasi HP (Otomatis muncul jika didukung browser) -->
+            <button id="installAppBtn" class="install-btn" style="display: none;">
+                📲 Install Aplikasi Kelas
+            </button>
+
+            <!-- Widget Playlist Spotify Kelas -->
+            <div class="spotify-widget">
+                <div class="vinyl-icon">💿</div>
+                <div class="playlist-info">
+                    <span class="playlist-title">PESTHREE Baking Vibes</span>
+                    <!-- Nanti ganti link href di bawah dengan link playlist Spotify kelasmu -->
+                    <a href="https://spotify.com" target="_blank" rel="noopener noreferrer" class="spotify-btn">
+                        Buka di Spotify ↗
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 2. AREA TENGAH: Layar Utama Chat / Etalase Momen -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="top-bar-left">
+                    <button class="mobile-menu-btn" id="menuToggle">☰</button>
+                    <h3 id="currentChannelTitle">📢 pengumuman-hangat</h3>
+                </div>
+                <button class="notif-btn" id="enableNotifBtn" title="Aktifkan Notifikasi HP">🔔</button>
+            </header>
+
+            <!-- Area Tampilan Pesan Chat -->
+            <div class="content-display" id="chatDisplay">
+                <div class="message-card announcement">
+                    <div class="msg-header">
+                        <span class="sender">👨‍🍳 Sistem Bakehouse</span>
+                        <span class="time">Hari ini</span>
+                    </div>
+                    <p>Selamat datang di <strong>PESTHREE-SMASA</strong>! Silakan pilih menu di sebelah kiri untuk mulai mengobrol atau melihat etalase momen kelas.</p>
+                </div>
+            </div>
+
+            <!-- Area Tampilan Etalase Momen (Tersembunyi saat membuka chat) -->
+            <div class="gallery-display" id="galleryDisplay" style="display: none;">
+                <!-- Bagian ini nantinya akan diisi otomatis oleh skrip Python -->
+                <div class="polaroid-card">
+                    <div class="polaroid-placeholder">📸</div>
+                    <p class="polaroid-caption">Momen Pertama PESTHREE-SMASA</p>
+                </div>
+            </div>
+
+            <!-- Kotak Ketik Pesan -->
+            <form class="chat-input-area" id="chatForm">
+                <input type="text" id="senderName" placeholder="Namamu..." required maxlength="15">
+                <input type="text" id="messageInput" placeholder="Tulis pesan hangat..." required autocomplete="off">
+                <button type="submit" class="send-btn">Kirim 🥐</button>
+            </form>
+        </main>
+
+        <!-- 3. SIDEBAR KANAN: Daftar Anggota Kelas -->
+        <aside class="sidebar-right">
+            <p class="menu-label">KOKI & PELANGGAN</p>
+            <ul class="member-list">
+                <li><span class="badge-role">Wali Kelas</span> Nama Wali Kelas</li>
+                <li><span class="badge-role">Ketua</span> Nama Ketua Kelas</li>
+                <li><span class="badge-role">Sekretaris</span> Nama Sekretaris</li>
+                <li><span class="badge-member">Anggota</span> Siswa PESTHREE 1</li>
+                <li><span class="badge-member">Anggota</span> Siswa PESTHREE 2</li>
+            </ul>
+        </aside>
+
+    </div>
+
+    <!-- Elemen Audio untuk Suara Lonceng Notifikasi -->
+    <audio id="notifSound" src="assets/bell.mp3" preload="auto"></audio>
+
+    <!-- Menghubungkan file logika JavaScript -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>
