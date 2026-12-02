@@ -1,0 +1,484 @@
+/* =========================================
+   1. VARIABEL WARNA TEMA BAKERY PESTHREE
+   ========================================= */
+:root {
+    --bg-dough: #FFF8E7;        /* Krem Adonan (Latar Utama) */
+    --bg-sidebar: #4A3525;      /* Cokelat Roti Panggang */
+    --bg-sidebar-dark: #38271B; /* Cokelat Kopi Gelap */
+    --bg-card: #FFFFFF;         /* Putih Susu */
+    --accent-caramel: #D9822B;  /* Cokelat Karamel (Tombol Aktif) */
+    --accent-butter: #F4A261;   /* Kuning Mentega (Sorotan) */
+    --text-dark: #3E2723;       /* Teks Utama */
+    --text-light: #FDF6EC;      /* Teks di Sidebar Gelap */
+    --text-muted: #8D6E63;      /* Teks Sekunder */
+    --spotify-green: #1DB954;   /* Hijau Spotify */
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Nunito', sans-serif;
+    background-color: var(--bg-dough);
+    color: var(--text-dark);
+    height: 100vh;
+    overflow: hidden; /* Mencegah scroll ganda di layar utama */
+}
+
+h1, h2, h3, .brand-header {
+    font-family: 'Fredoka', sans-serif;
+}
+
+/* =========================================
+   2. TATA LETAK 3 KOLOM (ALA DISCORD)
+   ========================================= */
+.app-container {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+}
+
+/* --- SIDEBAR KIRI --- */
+.sidebar-left {
+    width: 260px;
+    background-color: var(--bg-sidebar);
+    color: var(--text-light);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 15px;
+    transition: transform 0.3s ease;
+    z-index: 100;
+}
+
+.brand-header {
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(255, 248, 231, 0.15);
+    margin-bottom: 20px;
+}
+
+.brand-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.brand-header h2 {
+    font-size: 1.25rem;
+    color: var(--accent-butter);
+}
+
+.subtitle {
+    font-size: 0.8rem;
+    color: #D7CCC8;
+}
+
+.close-sidebar-btn {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--text-light);
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+.menu-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #BCAAA4;
+    margin-bottom: 10px;
+    padding-left: 8px;
+}
+
+.channel-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.channel-btn {
+    background: transparent;
+    border: none;
+    color: #E0D5C8;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s;
+}
+
+.channel-btn:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+}
+
+.channel-btn.active {
+    background-color: var(--accent-caramel);
+    color: #FFFFFF;
+}
+
+/* Titik Merah Notifikasi Channel */
+.notif-dot {
+    width: 8px;
+    height: 8px;
+    background-color: #FF5252;
+    border-radius: 50%;
+    display: none; /* Muncul lewat JS saat ada pesan baru */
+}
+
+/* Tombol Install PWA */
+.install-btn {
+    background-color: var(--accent-butter);
+    color: var(--bg-sidebar-dark);
+    border: none;
+    padding: 10px;
+    border-radius: 10px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.install-btn:hover {
+    transform: scale(1.02);
+}
+
+/* Widget Playlist Spotify */
+.spotify-widget {
+    background-color: var(--bg-sidebar-dark);
+    padding: 12px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.vinyl-icon {
+    font-size: 1.8rem;
+    animation: spinVinyl 6s linear infinite;
+}
+
+@keyframes spinVinyl {
+    100% { transform: rotate(360deg); }
+}
+
+.playlist-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.playlist-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #FFF;
+}
+
+.spotify-btn {
+    text-decoration: none;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--spotify-green);
+}
+
+.spotify-btn:hover {
+    text-decoration: underline;
+}
+
+/* =========================================
+   3. AREA TENGAH (CHAT & GALERI)
+   ========================================= */
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-dough);
+    min-width: 0;
+}
+
+.top-bar {
+    height: 60px;
+    background-color: var(--bg-card);
+    border-bottom: 2px solid #EFE4D2;
+    padding: 0 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.top-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.mobile-menu-btn {
+    display: none;
+    background: var(--bg-dough);
+    border: 1px solid #D7CCC8;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+.notif-btn {
+    background: var(--bg-dough);
+    border: 1px solid #E0C9A6;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background 0.2s;
+}
+
+.notif-btn:hover {
+    background: var(--accent-butter);
+}
+
+/* Daftar Pesan */
+.content-display {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.message-card {
+    background-color: var(--bg-card);
+    padding: 14px 18px;
+    border-radius: 16px;
+    box-shadow: 0 2px 6px rgba(74, 53, 37, 0.06);
+    max-width: 80%;
+    border-left: 4px solid var(--accent-butter);
+}
+
+.message-card.announcement {
+    background-color: #FFF3DC;
+    border-left: 5px solid var(--accent-caramel);
+}
+
+.msg-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 6px;
+}
+
+.sender {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--accent-caramel);
+}
+
+.time {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.message-card p {
+    font-size: 0.95rem;
+    line-height: 1.45;
+    word-wrap: break-word;
+}
+
+/* Etalase Momen (Grid Foto Polaroid) */
+.gallery-display {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+    align-content: start;
+}
+
+.polaroid-card {
+    background: #FFFFFF;
+    padding: 12px 12px 18px 12px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(74, 53, 37, 0.12);
+    text-align: center;
+    transition: transform 0.2s;
+}
+
+.polaroid-card:hover {
+    transform: rotate(-1deg) scale(1.03);
+}
+
+.polaroid-card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 4px;
+    margin-bottom: 10px;
+}
+
+.polaroid-placeholder {
+    width: 100%;
+    height: 180px;
+    background-color: #F5E6CC;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    border-radius: 4px;
+    margin-bottom: 10px;
+}
+
+.polaroid-caption {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text-dark);
+}
+
+/* Kotak Ketik Pesan */
+.chat-input-area {
+    padding: 15px 20px;
+    background-color: var(--bg-card);
+    border-top: 2px solid #EFE4D2;
+    display: flex;
+    gap: 10px;
+}
+
+.chat-input-area input {
+    padding: 12px 15px;
+    border: 1.5px solid #E0C9A6;
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    background-color: var(--bg-dough);
+    outline: none;
+}
+
+.chat-input-area input:focus {
+    border-color: var(--accent-caramel);
+}
+
+#senderName {
+    width: 140px;
+}
+
+#messageInput {
+    flex: 1;
+}
+
+.send-btn {
+    background-color: var(--accent-caramel);
+    color: #FFFFFF;
+    border: none;
+    padding: 0 20px;
+    border-radius: 12px;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.send-btn:hover {
+    background-color: #B8681B;
+}
+
+/* =========================================
+   4. SIDEBAR KANAN (ANGGOTA KELAS)
+   ========================================= */
+.sidebar-right {
+    width: 240px;
+    background-color: #F6EAD4;
+    border-left: 2px solid #EBD9BC;
+    padding: 20px 15px;
+    overflow-y: auto;
+}
+
+.member-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.member-list li {
+    background-color: var(--bg-card);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.badge-role {
+    font-size: 0.7rem;
+    background-color: var(--accent-caramel);
+    color: white;
+    padding: 2px 6px;
+    border-radius: 6px;
+    width: fit-content;
+}
+
+.badge-member {
+    font-size: 0.7rem;
+    background-color: #D7CCC8;
+    color: var(--text-dark);
+    padding: 2px 6px;
+    border-radius: 6px;
+    width: fit-content;
+}
+
+/* =========================================
+   5. RESPONSIVE TAMPILAN HP (MOBILE)
+   ========================================= */
+@media (max-width: 900px) {
+    .sidebar-right {
+        display: none; /* Sembunyikan daftar anggota di layar kecil agar lega */
+    }
+}
+
+@media (max-width: 650px) {
+    .sidebar-left {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        transform: translateX(-100%);
+    }
+
+    .sidebar-left.open {
+        transform: translateX(0);
+    }
+
+    .mobile-menu-btn, .close-sidebar-btn {
+        display: block;
+    }
+
+    .message-card {
+        max-width: 92%;
+    }
+
+    .chat-input-area {
+        padding: 10px;
+        gap: 6px;
+    }
+
+    #senderName {
+        width: 95px;
+        padding: 10px;
+    }
+}
