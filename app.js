@@ -1,12 +1,12 @@
 // =======================================================
-// 1. KONFIGURASI FIREBASE (UNTUK CHAT REAL-TIME ONLINE)
+// 1. KONFIGURASI FIREBASE (UNTUK CHAT & DATA ANGGOTA)
 // =======================================================
 import { initializeApp } from "https://gstatic.com";
 import { getDatabase, ref, push, onChildAdded } from "https://gstatic.com";
 
 const firebaseConfig = {
     apiKey: "AIzaSyBe40-Ya6XuCoMtaavveS1YQXdbX97cF50",
-    authDomain: "://firebaseapp.com",
+    authDomain: "https://firebaseapp.com",
     databaseURL: "https://firebasedatabase.app",
     projectId: "pesthree-smasa",
     storageBucket: "pesthree-smasa.firebasestorage.app",
@@ -24,14 +24,75 @@ if (isFirebaseConfigured) {
 }
 
 // =======================================================
-// 2. VARIABEL ELEMEN & STATE APLIKASI
+// 2. SISTEM REGISTRASI SEKALI PAKAI (PERMANEN DI HP/WEB)
+// =======================================================
+const STORAGE_KEY = "pesthree_smasa_user_v1";
+const registerOverlay = document.getElementById("registerOverlay");
+const registerForm = document.getElementById("registerForm");
+const displayUserName = document.getElementById("displayUserName");
+const displayUserDetail = document.getElementById("displayUserDetail");
+
+let currentUser = null;
+
+function checkUserRegistration() {
+    const savedData = localStorage.getItem(STORAGE_KEY);
+    if (savedData) {
+        // Pengguna sudah pernah daftar: sembunyikan modal & tampilkan kartu profil
+        currentUser = JSON.parse(savedData);
+        updateProfileCard(currentUser);
+        registerOverlay.style.display = "none";
+    } else {
+        // Pengguna baru pertama kali masuk: tampilkan modal registrasi
+        registerOverlay.style.display = "flex";
+    }
+}
+
+function updateProfileCard(user) {
+    if (!user) return;
+    displayUserName.textContent = user.name;
+    displayUserDetail.textContent = `Kelas ${user.kelas} • Absen ${user.absen}`;
+}
+
+registerForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("regName").value.trim();
+    const kelas = document.getElementById("regClass").value.trim().toUpperCase();
+    const absen = document.getElementById("regAbsen").value.trim();
+
+    if (!name || !kelas || !absen) return;
+
+    currentUser = {
+        name: name,
+        kelas: kelas,
+        absen: absen,
+        registeredAt: Date.now()
+    };
+
+    // Simpan permanen di memori perangkat agar tidak perlu daftar lagi
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(currentUser));
+
+    // Kirim data anggota baru ke database Firebase kelas
+    if (isFirebaseConfigured) {
+        const membersRef = ref(db, "members");
+        push(membersRef, currentUser);
+    }
+
+    updateProfileCard(currentUser);
+    registerOverlay.style.display = "none";
+});
+
+// Jalankan pengecekan registrasi saat halaman pertama kali dibuka
+checkUserRegistration();
+
+// =======================================================
+// 3. VARIABEL ELEMEN & NAVIGASI CHANNEL
 // =======================================================
 let currentChannel = "pengumuman";
 const channelTitles = {
-    pengumuman: "📢 pengumuman-hangat",
-    obrolan: "☕ meja-obrolan",
-    tugas: "🧁 resep-pr",
-    momen: "📸 etalase-momen"
+    pengumuman: "📢 Pengumuman-hangat",
+    obrolan: "☕ Meja-obrolan",
+    tugas: "🧁 Pekerjaan Rumah-PR",
+    momen: "📸 Etalase-moment"
 };
 
 const chatDisplay = document.getElementById("chatDisplay");
@@ -41,21 +102,6 @@ const currentChannelTitle = document.getElementById("currentChannelTitle");
 const sidebarLeft = document.getElementById("sidebarLeft");
 const notifSound = document.getElementById("notifSound");
 
-const localMessages = {
-    pengumuman: [
-        {
-            sender: "👨‍🍳 Sistem Bakehouse",
-            text: "Selamat datang di PESTHREE-SMASA!",
-            time: "Hari ini"
-        }
-    ],
-    obrolan: [],
-    tugas: []
-};
-
-// =======================================================
-// 3. NAVIGASI PINDAH CHANNEL & MENU HP
-// =======================================================
 const channelButtons = document.querySelectorAll(".channel-btn");
 
 channelButtons.forEach((btn) => {
@@ -79,11 +125,7 @@ channelButtons.forEach((btn) => {
             galleryDisplay.style.display = "none";
             chatDisplay.style.display = "flex";
             chatForm.style.display = "flex";
-            if (isFirebaseConfigured) {
-                loadFirebaseChannel(currentChannel);
-            } else {
-                renderLocalMessages();
-            }
+            loadFirebaseChannel(currentChannel);
         }
     });
 });
@@ -97,7 +139,7 @@ document.getElementById("closeSidebarBtn").addEventListener("click", () => {
 });
 
 // =======================================================
-// 4. SISTEM KIRIM & TAMPILKAN PESAN
+// 4. SISTEM KIRIM & TAMPILKAN PESAN CHAT
 // =======================================================
 const cachedFirebaseMessages = {
     pengumuman: [],
@@ -138,55 +180,42 @@ function loadFirebaseChannel(ch) {
     chatDisplay.scrollTop = chatDisplay.scrollHeight;
 }
 
-function renderLocalMessages() {
-    chatDisplay.innerHTML = "";
-    const msgs = localMessages[currentChannel] || [];
-    msgs.forEach((m) => {
-        const el = createMessageElement(m.sender, m.text, m.time, currentChannel);
-        chatDisplay.appendChild(el);
-    });
-    chatDisplay.scrollTop = chatDisplay.scrollHeight;
-}
-
 chatForm.addEventListener("submit", (e) => {
     e.preventDefault();
-    const senderInput = document.getElementById("senderName");
+
+    // Pastikan user sudah registrasi sebelum mengirim pesan
+    if (!currentUser) {
+        registerOverlay.style.display = "flex";
+        return;
+    }
+
     const messageInput = document.getElementById("messageInput");
-
-    const sender = senderInput.value.trim();
     const text = messageInput.value.trim();
-    if (!sender || !text) return;
+    if (!text) return;
 
-    localStorage.setItem("pesthree_username", sender);
-
+    // Format pengirim otomatis dari data registrasi
+    const formattedSender = `${currentUser.name} (${currentUser.kelas} / Absen ${currentUser.absen})`;
     const now = new Date();
     const timeString = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
 
     if (isFirebaseConfigured) {
         const channelRef = ref(db, `channels/${currentChannel}`);
         push(channelRef, {
-            sender: sender,
+            sender: formattedSender,
             text: text,
             time: timeString,
             timestamp: Date.now()
         });
-    } else {
-        localMessages[currentChannel].push({ sender, text, time: timeString });
-        renderLocalMessages();
     }
 
     messageInput.value = "";
 });
 
-const savedName = localStorage.getItem("pesthree_username");
-if (savedName) {
-    document.getElementById("senderName").value = savedName;
-}
-
 // =======================================================
-// 5. LISTENER REAL-TIME FIREBASE & NOTIFIKASI HP
+// 5. LISTENER REAL-TIME FIREBASE (CHAT & DAFTAR ANGGOTA)
 // =======================================================
 if (isFirebaseConfigured) {
+    // Mendengarkan pesan masuk di setiap channel
     ["pengumuman", "obrolan", "tugas"].forEach((ch) => {
         const channelRef = ref(db, `channels/${ch}`);
         onChildAdded(channelRef, (snapshot) => {
@@ -204,14 +233,37 @@ if (isFirebaseConfigured) {
                 if (dot) dot.style.display = "inline-block";
             }
 
-            const myName = localStorage.getItem("pesthree_username");
-            if (data.sender !== myName) {
+            const myFormattedName = currentUser 
+                ? `${currentUser.name} (${currentUser.kelas} / Absen ${currentUser.absen})` 
+                : "";
+
+            if (data.sender !== myFormattedName) {
                 triggerNotification(ch, data.sender, data.text);
             }
         });
     });
-} else {
-    renderLocalMessages();
+
+    // Mendengarkan anggota baru yang registrasi agar tampil di Sidebar Kanan
+    const memberListEl = document.getElementById("memberList");
+    const registeredCache = new Set();
+    const membersRef = ref(db, "members");
+
+    onChildAdded(membersRef, (snapshot) => {
+        const member = snapshot.val();
+        if (!member || !memberListEl) return;
+
+        // Cegah duplikasi nama yang sama persis di daftar anggota
+        const uniqueKey = `${member.name}-${member.kelas}-${member.absen}`;
+        if (registeredCache.has(uniqueKey)) return;
+        registeredCache.add(uniqueKey);
+
+        const li = document.createElement("li");
+        li.innerHTML = `
+            <span class="badge-member">${escapeHTML(member.kelas)} • Absen ${escapeHTML(String(member.absen))}</span>
+            ${escapeHTML(member.name)}
+        `;
+        memberListEl.appendChild(li);
+    });
 }
 
 // =======================================================
@@ -226,48 +278,3 @@ enableNotifBtn.addEventListener("click", () => {
     }
     Notification.requestPermission().then((permission) => {
         if (permission === "granted") {
-            alert("🔔 Notifikasi PESTHREE-SMASA aktif! Kamu akan mendapat info saat ada pesan atau tugas baru.");
-            enableNotifBtn.style.backgroundColor = "#F4A261";
-        }
-    });
-});
-
-function triggerNotification(channel, sender, text) {
-    if (notifSound) {
-        notifSound.play().catch(() => {});
-    }
-
-    if ("Notification" in window && Notification.permission === "granted") {
-        new Notification(`🥐 PESTHREE-SMASA (${channelTitles[channel]})`, {
-            body: `${sender}: ${text}`,
-            icon: "assets/icon-192.png"
-        });
-    }
-}
-
-if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-        navigator.serviceWorker.register("service-worker.js").catch((err) => {
-            console.log("Service Worker belum aktif:", err);
-        });
-    });
-}
-
-let deferredPrompt;
-const installAppBtn = document.getElementById("installAppBtn");
-
-window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    installAppBtn.style.display = "block";
-});
-
-installAppBtn.addEventListener("click", async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === "accepted") {
-        installAppBtn.style.display = "none";
-    }
-    deferredPrompt = null;
-});
