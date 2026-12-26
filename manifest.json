@@ -1,18 +1,20 @@
 {
-  "name": "PESTHREE-SMASA Digital Bakehouse",
+  "name": "PESTHREE-SMASA | Artisan Class Bakehouse",
   "short_name": "PESTHREE",
-  "description": "Ruang obrolan kelas, pengumuman tugas, dan etalase momen kelas PESTHREE SMASA.",
-  "start_url": "./index.html",
+  "description": "Ruang kelas online warga PESTHREE untuk Pengumuman-hangat, Meja-obrolan, Pekerjaan Rumah-PR, dan Etalase-moment.",
+  "start_url": "/PESTHREE-SMASA/",
+  "scope": "/PESTHREE-SMASA/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#FFF8E7",
-  "theme_color": "#4A3525",
+  "orientation": "portrait-primary",
+  "background_color": "#fff8ee",
+  "theme_color": "#4a2e1f",
+  "lang": "id",
   "icons": [
     {
       "src": "assets/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "assets/icon-512.png",
