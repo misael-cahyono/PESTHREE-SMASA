@@ -53,7 +53,7 @@
       <div class="vibe-card">
         <p class="vibe-title">PESTHREE Baking Vibes</p>
         <a
-          href="https://open.spotify.com/album/5YCzVDaKnTfk398vzEXGI7?si=qaHROaeeRyOH0fefY1ddxw"
+          href="https://open.spotify.com/"
           target="_blank"
           rel="noopener noreferrer"
           class="vibe-link"
@@ -116,6 +116,42 @@
         <li><strong>Bendahara 2:</strong> Nama Bendahara 2</li>
       </ul>
     </aside>
+  </div>
+
+  <!-- Modal Registrasi 1 Kali -->
+  <div id="registerModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="registerTitle">
+    <div class="modal-card">
+      <p class="modal-eyebrow">KARTU ANGGOTA BARU</p>
+      <h2 id="registerTitle">Selamat Datang di PESTHREE-SMASA 🥐</h2>
+      <p class="modal-desc">
+        Silakan daftar 1 kali untuk mengaktifkan Kartu Anggota kamu sebelum masuk ke ruang kelas.
+      </p>
+
+      <form id="registerForm" class="modal-form">
+        <label for="regName">Nama Panggilan / Inisial</label>
+        <input
+          type="text"
+          id="regName"
+          placeholder="Contoh: Bima"
+          maxlength="24"
+          required
+        />
+
+        <label for="regAbsen">Nomor Absen</label>
+        <input
+          type="number"
+          id="regAbsen"
+          placeholder="Contoh: 12"
+          min="1"
+          max="50"
+          required
+        />
+
+        <button type="submit" class="send-btn modal-submit">
+          Simpan &amp; Masuk Kelas
+        </button>
+      </form>
+    </div>
   </div>
 
   <script type="module" src="app.js"></script>
