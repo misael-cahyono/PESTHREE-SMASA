@@ -1,168 +1,123 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#4A3525">
-    <title>PESTHREE-SMASA | Digital Class Bakehouse</title>
-    
-    <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="assets/icon-192.png">
-    
-    <!-- Font tema bakery -->
-    <link href="https://googleapis.com" rel="stylesheet">
-    
-    <!-- Menghubungkan style.css (ditambah ?v=2 agar browser tidak pakai desain lama) -->
-    <link rel="stylesheet" href="style.css?v=2">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PESTHREE-SMASA | Artisan Class Bakehouse</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-
-    <!-- =========================================
-         1. MODAL REGISTRASI SEKALI PAKAI
-         ========================================= -->
-    <div class="register-overlay" id="registerModal" style="display: none;">
-        <div class="register-card">
-            <div class="register-icon">🥐</div>
-            <h2>Selamat Datang di PESTHREE!</h2>
-            <p>Buat kartu anggota bakehouse-mu sekali saja sebelum masuk ke ruang kelas.</p>
-            
-            <form id="registerForm">
-                <div class="input-group">
-                    <label for="regName">Nama Panggilan / Lengkap</label>
-                    <input type="text" id="regName" placeholder="Contoh: Misael" required maxlength="20">
-                </div>
-                <div class="input-row">
-                    <div class="input-group">
-                        <label for="regAbsen">No. Absen</label>
-                        <input type="number" id="regAbsen" placeholder="Contoh: 18" required min="1" max="45">
-                    </div>
-                    <div class="input-group">
-                        <label for="regRole">Jabatan / Peran</label>
-                        <input type="text" id="regRole" placeholder="Siswa / Ketua" value="Anggota" required maxlength="15">
-                    </div>
-                </div>
-                <button type="submit" class="register-submit-btn">Masuk ke Bakehouse 🚪</button>
-            </form>
+  <div class="app-layout">
+    <!-- Sidebar Kiri -->
+    <aside class="sidebar-left">
+      <div class="brand-header">
+        <span class="brand-icon" aria-hidden="true">🥐</span>
+        <div>
+          <h1 class="brand-title">PESTHREE-SMASA</h1>
+          <p class="brand-subtitle">Artisan Class Bakehouse</p>
         </div>
-    </div>
+      </div>
 
-    <!-- =========================================
-         2. WADAH UTAMA 3 KOLOM
-         ========================================= -->
-    <div class="app-container">
-        
-        <!-- SIDEBAR KIRI -->
-        <aside class="sidebar-left" id="sidebarLeft">
-            <div class="brand-header">
-                <div class="brand-title-row">
-                    <h2>🥐 PESTHREE-SMASA</h2>
-                    <button class="close-sidebar-btn" id="closeSidebarBtn">✕</button>
-                </div>
-                <span class="subtitle">Artisan Class Bakehouse</span>
-            </div>
+      <div class="member-card">
+        <p class="member-label">KARTU ANGGOTA</p>
+        <p class="member-name" id="memberName">Tamu Bakehouse</p>
+        <p class="member-status" id="memberStatus">Belum terdaftar</p>
+      </div>
 
-            <!-- Kartu Anggota Aktif -->
-            <div class="user-profile-box" id="userProfileBox">
-                <span class="user-badge-label">KARTU ANGGOTA</span>
-                <strong id="displayUserName">Tamu Bakehouse</strong>
-                <small id="displayUserDetail">Belum terdaftar</small>
-            </div>
-
-            <!-- Navigasi Menu Hari Ini -->
-            <nav class="channel-list">
-                <p class="menu-label">MENU HARI INI</p>
-                <button class="channel-btn active" data-channel="pengumuman">
-                    <span>📢 Pengumuman-hangat</span>
-                    <span class="notif-dot" id="dot-pengumuman"></span>
-                </button>
-                <button class="channel-btn" data-channel="obrolan">
-                    <span>☕ Meja-obrolan</span>
-                    <span class="notif-dot" id="dot-obrolan"></span>
-                </button>
-                <button class="channel-btn" data-channel="tugas">
-                    <span>🧁 Pekerjaan Rumah-PR</span>
-                    <span class="notif-dot" id="dot-tugas"></span>
-                </button>
-                <button class="channel-btn" data-channel="momen">
-                    <span>📸 Etalase-momen</span>
-                </button>
-            </nav>
-
-            <!-- Tombol Install PWA -->
-            <button id="installAppBtn" class="install-btn" style="display: none;">
-                📲 Install Aplikasi Kelas
+      <nav class="menu-section" aria-label="Menu utama kelas">
+        <p class="menu-label">MENU HARI INI</p>
+        <ul class="menu-list">
+          <li>
+            <button type="button" class="menu-btn active" data-channel="pengumuman">
+              📢 Pengumuman-hangat
             </button>
+          </li>
+          <li>
+            <button type="button" class="menu-btn" data-channel="obrolan">
+              ☕ Meja-obrolan
+            </button>
+          </li>
+          <li>
+            <button type="button" class="menu-btn" data-channel="pr">
+              🧁 Pekerjaan Rumah-PR
+            </button>
+          </li>
+          <li>
+            <button type="button" class="menu-btn" data-channel="momen">
+              📸 Etalase-moment
+            </button>
+          </li>
+        </ul>
+      </nav>
 
-            <!-- Widget Playlist Spotify -->
-            <div class="spotify-widget">
-                <div class="vinyl-icon">💿</div>
-                <div class="playlist-info">
-                    <span class="playlist-title">PESTHREE Baking Vibes</span>
-                    <a href="https://spotify.com" target="_blank" rel="noopener noreferrer" class="spotify-btn">
-                        Buka di Spotify ↗
-                    </a>
-                </div>
-            </div>
-        </aside>
+      <div class="vibe-card">
+        <p class="vibe-title">PESTHREE Baking Vibes</p>
+        <a
+          href="https://open.spotify.com/album/5YCzVDaKnTfk398vzEXGI7?si=qaHROaeeRyOH0fefY1ddxw"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="vibe-link"
+        >
+          Buka di Spotify ↗
+        </a>
+      </div>
+    </aside>
 
-        <!-- AREA TENGAH (CHAT & GALERI) -->
-        <main class="main-content">
-            <header class="top-bar">
-                <div class="top-bar-left">
-                    <button class="mobile-menu-btn" id="menuToggle">☰</button>
-                    <h3 id="currentChannelTitle">📢 Pengumuman-hangat</h3>
-                </div>
-                <div class="top-bar-actions">
-                    <button class="edit-profile-btn" id="editProfileBtn" title="Ubah Kartu Anggota">🪪</button>
-                    <button class="notif-btn" id="enableNotifBtn" title="Aktifkan Notifikasi HP">🔔</button>
-                </div>
-            </header>
+    <!-- Area Konten Tengah -->
+    <main class="main-content">
+      <header class="channel-header">
+        <h2 id="channelTitle">📢 Pengumuman-hangat</h2>
+        <button type="button" class="notif-btn" id="notifBtn" aria-label="Notifikasi kelas">
+          🔔
+        </button>
+      </header>
 
-            <!-- Layar Pesan Chat -->
-            <div class="content-display" id="chatDisplay">
-                <div class="message-card announcement">
-                    <div class="msg-header">
-                        <span class="sender">👨‍🍳 Sistem Bakehouse</span>
-                        <span class="time">Hari ini</span>
-                    </div>
-                    <p>Selamat datang di <strong>PESTHREE-SMASA</strong>! Silakan pilih menu di sebelah kiri untuk mulai mengobrol atau melihat etalase momen kelas.</p>
-                </div>
-            </div>
+      <section id="feedContainer" class="feed-container" aria-live="polite">
+        <article class="message-card">
+          <div class="message-meta">
+            <span class="sender-name">🧑‍🍳 Sistem Bakehouse</span>
+            <span class="message-time">Hari ini</span>
+          </div>
+          <p class="message-text">
+            Selamat datang di <strong>PESTHREE-SMASA</strong>! Silakan pilih menu di sebelah kiri
+            untuk mulai mengobrol atau melihat etalase momen kelas.
+          </p>
+        </article>
+      </section>
 
-            <!-- Layar Etalase Momen -->
-            <div class="gallery-display" id="galleryDisplay" style="display: none;">
-                <div class="polaroid-card">
-                    <div class="polaroid-placeholder">📸</div>
-                    <p class="polaroid-caption">Momen Pertama PESTHREE-SMASA</p>
-                </div>
-            </div>
+      <section id="momentsSection" class="moments-section hidden" aria-label="Etalase momen kelas">
+        <h3>Kumpulan Momen Kelas</h3>
+        <div id="momentsGrid" class="moments-grid"></div>
+      </section>
 
-            <!-- Kotak Ketik Pesan -->
-            <form class="chat-input-area" id="chatForm">
-                <input type="text" id="messageInput" placeholder="Tulis pesan hangat untuk kelas..." required autocomplete="off">
-                <button type="submit" class="send-btn">Kirim 🥐</button>
-            </form>
-        </main>
+      <form id="messageForm" class="message-form">
+        <label for="messageInput" class="sr-only">Tulis pesan untuk kelas</label>
+        <input
+          type="text"
+          id="messageInput"
+          class="message-input"
+          placeholder="Tulis pesan hangat untuk kelas..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="send-btn">Kirim 🥐</button>
+      </form>
+    </main>
 
-        <!-- SIDEBAR KANAN (STRUKTUR KELAS) -->
-        <aside class="sidebar-right">
-            <p class="menu-label">STRUKTUR KELAS PESTHREE</p>
-            <ul class="member-list">
-                <li><span class="badge-role">Wali Kelas</span> Nama Wali Kelas</li>
-                <li><span class="badge-role">Ketua</span> Nama Ketua Kelas</li>
-                <li><span class="badge-member">Sekretaris 1</span> Nama Sekretaris 1</li>
-                <li><span class="badge-member">Sekretaris 2</span> Nama Sekretaris 2</li>
-                <li><span class="badge-member">Bendahara 1</span> Nama Bendahara 1</li>
-                <li><span class="badge-member">Bendahara 2</span> Nama Bendahara 2</li>
-            </ul>
-        </aside>
+    <!-- Panel Kanan: Struktur Kelas -->
+    <aside class="sidebar-right" aria-label="Struktur kelas">
+      <h2 class="structure-title">STRUKTUR KELAS PESTHREE</h2>
+      <ul class="structure-list">
+        <li><strong>Wali Kelas:</strong> Nama Wali Kelas</li>
+        <li><strong>Ketua:</strong> Nama Ketua Kelas</li>
+        <li><strong>Sekretaris 1:</strong> Nama Sekretaris 1</li>
+        <li><strong>Sekretaris 2:</strong> Nama Sekretaris 2</li>
+        <li><strong>Bendahara 1:</strong> Nama Bendahara 1</li>
+        <li><strong>Bendahara 2:</strong> Nama Bendahara 2</li>
+      </ul>
+    </aside>
+  </div>
 
-    </div>
-
-    <!-- Audio Notifikasi -->
-    <audio id="notifSound" src="assets/bell.mp3" preload="auto"></audio>
-
-    <!-- Logika JavaScript (?v=2 agar langsung memuat versi terbaru) -->
-    <script type="module" src="app.js?v=2"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
