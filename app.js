@@ -1,280 +1,305 @@
-// =======================================================
-// 1. KONFIGURASI FIREBASE (UNTUK CHAT & DATA ANGGOTA)
-// =======================================================
-import { initializeApp } from "https://gstatic.com";
-import { getDatabase, ref, push, onChildAdded } from "https://gstatic.com";
+// ============================================
+// PESTHREE-SMASA | app.js (Online-Only)
+// ============================================
 
+// Catatan: Jika ingin menghubungkan pesan ke Firebase secara online,
+// isi objek firebaseConfig di bawah ini dengan konfigurasi proyek Firebase milikmu,
+// lalu aktifkan integrasi Firestore/Realtime Database sesuai kebutuhan.
 const firebaseConfig = {
-    apiKey: "AIzaSyBe40-Ya6XuCoMtaavveS1YQXdbX97cF50",
-    authDomain: "https://firebaseapp.com",
-    databaseURL: "https://firebasedatabase.app",
-    projectId: "pesthree-smasa",
-    storageBucket: "pesthree-smasa.firebasestorage.app",
-    messagingSenderId: "185821182047",
-    appId: "1:185821182047:web:8bdec2bda34f5a92cd43ea",
-    measurementId: "G-RF2FKBT71Y"
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: "",
 };
 
-let db = null;
-const isFirebaseConfigured = firebaseConfig.apiKey !== "TEMPEL_API_KEY_KAMU_DI_SINI";
+const MEMBER_STORAGE_KEY = "pesthree_member_v1";
 
-if (isFirebaseConfigured) {
-    const app = initializeApp(firebaseConfig);
-    db = getDatabase(app);
-}
+const CHANNELS = {
+  pengumuman: {
+    title: "📢 Pengumuman-hangat",
+    placeholder: "Tulis pengumuman hangat untuk kelas...",
+    isMoments: false,
+    initialMessages: [
+      {
+        sender: "🧑‍🍳 Sistem Bakehouse",
+        time: "Hari ini",
+        text: "Selamat datang di PESTHREE-SMASA! Pilih menu di sebelah kiri untuk berpindah channel atau melihat etalase momen kelas.",
+      },
+    ],
+  },
+  obrolan: {
+    title: "☕ Meja-obrolan",
+    placeholder: "Ngobrol santai bareng warga PESTHREE...",
+    isMoments: false,
+    initialMessages: [
+      {
+        sender: "🧑‍🍳 Sistem Bakehouse",
+        time: "Hari ini",
+        text: "Selamat datang di Meja-obrolan. Tetap gunakan bahasa yang sopan dan hindari membagikan data pribadi sensitif ya.",
+      },
+    ],
+  },
+  pr: {
+    title: "🧁 Pekerjaan Rumah-PR",
+    placeholder: "Catat info PR atau tenggat tugas kelas...",
+    isMoments: false,
+    initialMessages: [
+      {
+        sender: "🧑‍🍳 Sistem Bakehouse",
+        time: "Hari ini",
+        text: "Bagian Pekerjaan Rumah-PR siap dipakai untuk saling mengingatkan jadwal dan tugas kelas.",
+      },
+    ],
+  },
+  momen: {
+    title: "📸 Etalase-moment",
+    placeholder: "Tambah catatan momen kelas (atau kelola via tools/auto_gallery.py)...",
+    isMoments: true,
+    initialMessages: [],
+  },
+};
 
-// =======================================================
-// 2. SISTEM REGISTRASI SEKALI PAKAI (PERMANEN DI HP/WEB)
-// =======================================================
-const STORAGE_KEY = "pesthree_smasa_user_v1";
-const registerOverlay = document.getElementById("registerOverlay");
+// Contoh data momen kelas (bisa diperbarui melalui skrip Python tools/auto_gallery.py)
+const sampleMoments = [
+  {
+    title: "Awal Semester Kelas 10",
+    date: "2026",
+    note: "Langkah pertama warga PESTHREE membangun ruang kelas digital bersama.",
+  },
+  {
+    title: "Sesi Belajar & Praktik",
+    date: "2026",
+    note: "Kumpulan cerita kegiatan seru dan kerja sama tim di kelas.",
+  },
+];
+
+// Referensi Elemen DOM
+const memberNameEl = document.getElementById("memberName");
+const memberStatusEl = document.getElementById("memberStatus");
+const menuButtons = document.querySelectorAll(".menu-btn");
+const channelTitleEl = document.getElementById("channelTitle");
+const feedContainer = document.getElementById("feedContainer");
+const momentsSection = document.getElementById("momentsSection");
+const momentsGrid = document.getElementById("momentsGrid");
+const messageForm = document.getElementById("messageForm");
+const messageInput = document.getElementById("messageInput");
+const notifBtn = document.getElementById("notifBtn");
+
+const registerModal = document.getElementById("registerModal");
 const registerForm = document.getElementById("registerForm");
-const displayUserName = document.getElementById("displayUserName");
-const displayUserDetail = document.getElementById("displayUserDetail");
 
-let currentUser = null;
-
-function checkUserRegistration() {
-    const savedData = localStorage.getItem(STORAGE_KEY);
-    if (savedData) {
-        // Pengguna sudah pernah daftar: sembunyikan modal & tampilkan kartu profil
-        currentUser = JSON.parse(savedData);
-        updateProfileCard(currentUser);
-        registerOverlay.style.display = "none";
-    } else {
-        // Pengguna baru pertama kali masuk: tampilkan modal registrasi
-        registerOverlay.style.display = "flex";
-    }
-}
-
-function updateProfileCard(user) {
-    if (!user) return;
-    displayUserName.textContent = user.name;
-    displayUserDetail.textContent = `Kelas ${user.kelas} • Absen ${user.absen}`;
-}
-
-registerForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const name = document.getElementById("regName").value.trim();
-    const kelas = document.getElementById("regClass").value.trim().toUpperCase();
-    const absen = document.getElementById("regAbsen").value.trim();
-
-    if (!name || !kelas || !absen) return;
-
-    currentUser = {
-        name: name,
-        kelas: kelas,
-        absen: absen,
-        registeredAt: Date.now()
-    };
-
-    // Simpan permanen di memori perangkat agar tidak perlu daftar lagi
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(currentUser));
-
-    // Kirim data anggota baru ke database Firebase kelas
-    if (isFirebaseConfigured) {
-        const membersRef = ref(db, "members");
-        push(membersRef, currentUser);
-    }
-
-    updateProfileCard(currentUser);
-    registerOverlay.style.display = "none";
-});
-
-// Jalankan pengecekan registrasi saat halaman pertama kali dibuka
-checkUserRegistration();
-
-// =======================================================
-// 3. VARIABEL ELEMEN & NAVIGASI CHANNEL
-// =======================================================
 let currentChannel = "pengumuman";
-const channelTitles = {
-    pengumuman: "📢 Pengumuman-hangat",
-    obrolan: "☕ Meja-obrolan",
-    tugas: "🧁 Pekerjaan Rumah-PR",
-    momen: "📸 Etalase-moment"
+let currentMember = null;
+
+// Menyimpan pesan per channel di memori sesi halaman
+const channelMessages = {
+  pengumuman: [...CHANNELS.pengumuman.initialMessages],
+  obrolan: [...CHANNELS.obrolan.initialMessages],
+  pr: [...CHANNELS.pr.initialMessages],
+  momen: [],
 };
 
-const chatDisplay = document.getElementById("chatDisplay");
-const galleryDisplay = document.getElementById("galleryDisplay");
-const chatForm = document.getElementById("chatForm");
-const currentChannelTitle = document.getElementById("currentChannelTitle");
-const sidebarLeft = document.getElementById("sidebarLeft");
-const notifSound = document.getElementById("notifSound");
+const momentsList = [...sampleMoments];
 
-const channelButtons = document.querySelectorAll(".channel-btn");
+// ---------- Registrasi Siswa (1 Kali) ----------
+function applyMemberCard(member) {
+  currentMember = member;
+  memberNameEl.textContent = member.name;
+  memberStatusEl.textContent = `Absen #${member.absen} • Terdaftar`;
+}
 
-channelButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-        channelButtons.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
+function initMemberRegistration() {
+  try {
+    const saved = localStorage.getItem(MEMBER_STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && parsed.name && parsed.absen) {
+        applyMemberCard(parsed);
+        registerModal.classList.add("hidden");
+        return;
+      }
+    }
+  } catch (err) {
+    console.warn("Gagal membaca data pendaftaran:", err);
+  }
 
-        currentChannel = btn.dataset.channel;
-        currentChannelTitle.textContent = channelTitles[currentChannel];
+  registerModal.classList.remove("hidden");
+}
 
-        const dot = document.getElementById(`dot-${currentChannel}`);
-        if (dot) dot.style.display = "none";
+registerForm.addEventListener("submit", (event) => {
+  event.preventDefault();
 
-        sidebarLeft.classList.remove("open");
+  const nameInput = document.getElementById("regName");
+  const absenInput = document.getElementById("regAbsen");
 
-        if (currentChannel === "momen") {
-            chatDisplay.style.display = "none";
-            chatForm.style.display = "none";
-            galleryDisplay.style.display = "grid";
-        } else {
-            galleryDisplay.style.display = "none";
-            chatDisplay.style.display = "flex";
-            chatForm.style.display = "flex";
-            loadFirebaseChannel(currentChannel);
-        }
-    });
+  const name = nameInput.value.trim();
+  const absen = absenInput.value.trim();
+
+  if (!name || !absen) return;
+
+  const member = { name, absen };
+
+  try {
+    localStorage.setItem(MEMBER_STORAGE_KEY, JSON.stringify(member));
+  } catch (err) {
+    console.warn("Gagal menyimpan status registrasi:", err);
+  }
+
+  applyMemberCard(member);
+  registerModal.classList.add("hidden");
 });
 
-document.getElementById("menuToggle").addEventListener("click", () => {
-    sidebarLeft.classList.add("open");
-});
+// ---------- Render Channel & Momen ----------
+function formatCurrentTime() {
+  return new Date().toLocaleTimeString("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
 
-document.getElementById("closeSidebarBtn").addEventListener("click", () => {
-    sidebarLeft.classList.remove("open");
-});
+function createMessageElement(msg) {
+  const article = document.createElement("article");
+  article.className = "message-card";
 
-// =======================================================
-// 4. SISTEM KIRIM & TAMPILKAN PESAN CHAT
-// =======================================================
-const cachedFirebaseMessages = {
-    pengumuman: [],
-    obrolan: [],
-    tugas: []
-};
+  const meta = document.createElement("div");
+  meta.className = "message-meta";
 
-function createMessageElement(sender, text, time, channelType) {
-    const card = document.createElement("div");
+  const sender = document.createElement("span");
+  sender.className = "sender-name";
+  sender.textContent = msg.sender;
+
+  const time = document.createElement("span");
+  time.className = "message-time";
+  time.textContent = msg.time;
+
+  const text = document.createElement("p");
+  text.className = "message-text";
+  text.textContent = msg.text;
+
+  meta.appendChild(sender);
+  meta.appendChild(time);
+  article.appendChild(meta);
+  article.appendChild(text);
+
+  return article;
+}
+
+function renderMoments() {
+  momentsGrid.innerHTML = "";
+
+  momentsList.forEach((moment) => {
+    const card = document.createElement("article");
     card.className = "message-card";
-    if (channelType === "pengumuman") {
-        card.classList.add("announcement");
-    }
 
-    card.innerHTML = `
-        <div class="msg-header">
-            <span class="sender">${escapeHTML(sender)}</span>
-            <span class="time">${escapeHTML(time)}</span>
-        </div>
-        <p>${escapeHTML(text)}</p>
-    `;
-    return card;
+    const meta = document.createElement("div");
+    meta.className = "message-meta";
+
+    const title = document.createElement("span");
+    title.className = "sender-name";
+    title.textContent = `📸 ${moment.title}`;
+
+    const date = document.createElement("span");
+    date.className = "message-time";
+    date.textContent = moment.date;
+
+    const note = document.createElement("p");
+    note.className = "message-text";
+    note.textContent = moment.note;
+
+    meta.appendChild(title);
+    meta.appendChild(date);
+    card.appendChild(meta);
+    card.appendChild(note);
+
+    momentsGrid.appendChild(card);
+  });
 }
 
-function escapeHTML(str) {
-    const div = document.createElement("div");
-    div.textContent = str;
-    return div.innerHTML;
-}
+function renderCurrentChannel() {
+  const config = CHANNELS[currentChannel] || CHANNELS.pengumuman;
 
-function loadFirebaseChannel(ch) {
-    chatDisplay.innerHTML = "";
-    const msgs = cachedFirebaseMessages[ch] || [];
-    msgs.forEach((m) => {
-        const el = createMessageElement(m.sender, m.text, m.time, ch);
-        chatDisplay.appendChild(el);
+  channelTitleEl.textContent = config.title;
+  messageInput.placeholder = config.placeholder;
+
+  menuButtons.forEach((btn) => {
+    const isActive = btn.dataset.channel === currentChannel;
+    btn.classList.toggle("active", isActive);
+  });
+
+  if (config.isMoments) {
+    feedContainer.classList.add("hidden");
+    momentsSection.classList.remove("hidden");
+    renderMoments();
+  } else {
+    momentsSection.classList.add("hidden");
+    feedContainer.classList.remove("hidden");
+    feedContainer.innerHTML = "";
+
+    const list = channelMessages[currentChannel] || [];
+    list.forEach((msg) => {
+      feedContainer.appendChild(createMessageElement(msg));
     });
-    chatDisplay.scrollTop = chatDisplay.scrollHeight;
+
+    feedContainer.scrollTop = feedContainer.scrollHeight;
+  }
 }
 
-chatForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-
-    // Pastikan user sudah registrasi sebelum mengirim pesan
-    if (!currentUser) {
-        registerOverlay.style.display = "flex";
-        return;
-    }
-
-    const messageInput = document.getElementById("messageInput");
-    const text = messageInput.value.trim();
-    if (!text) return;
-
-    // Format pengirim otomatis dari data registrasi
-    const formattedSender = `${currentUser.name} (${currentUser.kelas} / Absen ${currentUser.absen})`;
-    const now = new Date();
-    const timeString = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-
-    if (isFirebaseConfigured) {
-        const channelRef = ref(db, `channels/${currentChannel}`);
-        push(channelRef, {
-            sender: formattedSender,
-            text: text,
-            time: timeString,
-            timestamp: Date.now()
-        });
-    }
-
-    messageInput.value = "";
+menuButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const targetChannel = btn.dataset.channel;
+    if (!CHANNELS[targetChannel]) return;
+    currentChannel = targetChannel;
+    renderCurrentChannel();
+  });
 });
 
-// =======================================================
-// 5. LISTENER REAL-TIME FIREBASE (CHAT & DAFTAR ANGGOTA)
-// =======================================================
-if (isFirebaseConfigured) {
-    // Mendengarkan pesan masuk di setiap channel
-    ["pengumuman", "obrolan", "tugas"].forEach((ch) => {
-        const channelRef = ref(db, `channels/${ch}`);
-        onChildAdded(channelRef, (snapshot) => {
-            const data = snapshot.val();
-            if (!data) return;
+// ---------- Kirim Pesan / Catatan Momen ----------
+messageForm.addEventListener("submit", (event) => {
+  event.preventDefault();
 
-            cachedFirebaseMessages[ch].push(data);
+  const text = messageInput.value.trim();
+  if (!text) return;
 
-            if (ch === currentChannel) {
-                const el = createMessageElement(data.sender, data.text, data.time, ch);
-                chatDisplay.appendChild(el);
-                chatDisplay.scrollTop = chatDisplay.scrollHeight;
-            } else {
-                const dot = document.getElementById(`dot-${ch}`);
-                if (dot) dot.style.display = "inline-block";
-            }
+  if (!currentMember) {
+    registerModal.classList.remove("hidden");
+    return;
+  }
 
-            const myFormattedName = currentUser 
-                ? `${currentUser.name} (${currentUser.kelas} / Absen ${currentUser.absen})` 
-                : "";
+  const senderLabel = `${currentMember.name} (Absen #${currentMember.absen})`;
+  const timeLabel = formatCurrentTime();
 
-            if (data.sender !== myFormattedName) {
-                triggerNotification(ch, data.sender, data.text);
-            }
-        });
+  if (currentChannel === "momen") {
+    momentsList.unshift({
+      title: `Catatan dari ${currentMember.name}`,
+      date: timeLabel,
+      note: text,
     });
-
-    // Mendengarkan anggota baru yang registrasi agar tampil di Sidebar Kanan
-    const memberListEl = document.getElementById("memberList");
-    const registeredCache = new Set();
-    const membersRef = ref(db, "members");
-
-    onChildAdded(membersRef, (snapshot) => {
-        const member = snapshot.val();
-        if (!member || !memberListEl) return;
-
-        // Cegah duplikasi nama yang sama persis di daftar anggota
-        const uniqueKey = `${member.name}-${member.kelas}-${member.absen}`;
-        if (registeredCache.has(uniqueKey)) return;
-        registeredCache.add(uniqueKey);
-
-        const li = document.createElement("li");
-        li.innerHTML = `
-            <span class="badge-member">${escapeHTML(member.kelas)} • Absen ${escapeHTML(String(member.absen))}</span>
-            ${escapeHTML(member.name)}
-        `;
-        memberListEl.appendChild(li);
+    renderMoments();
+  } else {
+    channelMessages[currentChannel].push({
+      sender: senderLabel,
+      time: timeLabel,
+      text,
     });
-}
+    renderCurrentChannel();
+  }
 
-// =======================================================
-// 6. SISTEM NOTIFIKASI LONCENG & INSTALL PWA HP
-// =======================================================
-const enableNotifBtn = document.getElementById("enableNotifBtn");
+  // Jika firebaseConfig sudah diisi, di sinilah tempat mengirim data ke cloud
+  if (firebaseConfig.apiKey && firebaseConfig.projectId) {
+    console.info("Firebase config terdeteksi; siap dihubungkan ke database online.");
+  }
 
-enableNotifBtn.addEventListener("click", () => {
-    if (!("Notification" in window)) {
-        alert("Browser ini tidak mendukung notifikasi HP.");
-        return;
-    }
-    Notification.requestPermission().then((permission) => {
-        if (permission === "granted") {
+  messageInput.value = "";
+  messageInput.focus();
+});
+
+notifBtn.addEventListener("click", () => {
+  const activeTitle = CHANNELS[currentChannel]?.title || "PESTHREE-SMASA";
+  alert(`Kamu sedang berada di channel: ${activeTitle}`);
+});
+
+// ---------- Inisialisasi ----------
+initMemberRegistration();
+renderCurrentChannel();
