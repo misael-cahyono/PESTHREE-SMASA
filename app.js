@@ -2,9 +2,7 @@
 // PESTHREE-SMASA | app.js (Online-Only)
 // ============================================
 
-// Catatan: Jika ingin menghubungkan pesan ke Firebase secara online,
-// isi objek firebaseConfig di bawah ini dengan konfigurasi proyek Firebase milikmu,
-// lalu aktifkan integrasi Firestore/Realtime Database sesuai kebutuhan.
+// Isi objek firebaseConfig jika sudah siap menghubungkan pesan ke database online (Firebase)
 const firebaseConfig = {
   apiKey: "",
   authDomain: "",
@@ -37,7 +35,7 @@ const CHANNELS = {
       {
         sender: "🧑‍🍳 Sistem Bakehouse",
         time: "Hari ini",
-        text: "Selamat datang di Meja-obrolan. Tetap gunakan bahasa yang sopan dan hindari membagikan data pribadi sensitif ya.",
+        text: "Selamat datang di Meja-obrolan. Gunakan bahasa yang sopan dan hindari membagikan data pribadi sensitif ya.",
       },
     ],
   },
@@ -55,23 +53,18 @@ const CHANNELS = {
   },
   momen: {
     title: "📸 Etalase-moment",
-    placeholder: "Tambah catatan momen kelas (atau kelola via tools/auto_gallery.py)...",
+    placeholder: "Tambah catatan momen kelas...",
     isMoments: true,
     initialMessages: [],
   },
 };
 
-// Contoh data momen kelas (bisa diperbarui melalui skrip Python tools/auto_gallery.py)
-const sampleMoments = [
+// Contoh momen cadangan jika moments.json belum dibuat/diunggah
+const fallbackMoments = [
   {
     title: "Awal Semester Kelas 10",
     date: "2026",
     note: "Langkah pertama warga PESTHREE membangun ruang kelas digital bersama.",
-  },
-  {
-    title: "Sesi Belajar & Praktik",
-    date: "2026",
-    note: "Kumpulan cerita kegiatan seru dan kerja sama tim di kelas.",
   },
 ];
 
@@ -86,14 +79,16 @@ const momentsGrid = document.getElementById("momentsGrid");
 const messageForm = document.getElementById("messageForm");
 const messageInput = document.getElementById("messageInput");
 const notifBtn = document.getElementById("notifBtn");
-
 const registerModal = document.getElementById("registerModal");
 const registerForm = document.getElementById("registerForm");
+
+// Efek suara notifikasi dari folder assets/bell.mp3
+const bellSound = new Audio("assets/bell.mp3");
 
 let currentChannel = "pengumuman";
 let currentMember = null;
 
-// Menyimpan pesan per channel di memori sesi halaman
+// Menyimpan pesan per channel selama sesi berjalan
 const channelMessages = {
   pengumuman: [...CHANNELS.pengumuman.initialMessages],
   obrolan: [...CHANNELS.obrolan.initialMessages],
@@ -101,7 +96,23 @@ const channelMessages = {
   momen: [],
 };
 
-const momentsList = [...sampleMoments];
+// Catatan momen yang baru dikirim langsung dari form pada sesi ini
+const sessionMoments = [];
+
+// ---------- Utilitas ----------
+function formatCurrentTime() {
+  return new Date().toLocaleTimeString("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function playBell() {
+  bellSound.currentTime = 0;
+  bellSound.play().catch(() => {
+    // Abaikan jika browser membatasi autoplay suara
+  });
+}
 
 // ---------- Registrasi Siswa (1 Kali) ----------
 function applyMemberCard(member) {
@@ -131,16 +142,11 @@ function initMemberRegistration() {
 registerForm.addEventListener("submit", (event) => {
   event.preventDefault();
 
-  const nameInput = document.getElementById("regName");
-  const absenInput = document.getElementById("regAbsen");
-
-  const name = nameInput.value.trim();
-  const absen = absenInput.value.trim();
-
+  const name = document.getElementById("regName").value.trim();
+  const absen = document.getElementById("regAbsen").value.trim();
   if (!name || !absen) return;
 
   const member = { name, absen };
-
   try {
     localStorage.setItem(MEMBER_STORAGE_KEY, JSON.stringify(member));
   } catch (err) {
@@ -149,17 +155,11 @@ registerForm.addEventListener("submit", (event) => {
 
   applyMemberCard(member);
   registerModal.classList.add("hidden");
+  playBell();
 });
 
-// ---------- Render Channel & Momen ----------
-function formatCurrentTime() {
-  return new Date().toLocaleTimeString("id-ID", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
-function createMessageElement(msg) {
+// ---------- Render Pesan & Momen ----------
+function createCardElement(senderOrTitle, timeOrDate, bodyText) {
   const article = document.createElement("article");
   article.className = "message-card";
 
@@ -168,15 +168,15 @@ function createMessageElement(msg) {
 
   const sender = document.createElement("span");
   sender.className = "sender-name";
-  sender.textContent = msg.sender;
+  sender.textContent = senderOrTitle;
 
   const time = document.createElement("span");
   time.className = "message-time";
-  time.textContent = msg.time;
+  time.textContent = timeOrDate;
 
   const text = document.createElement("p");
   text.className = "message-text";
-  text.textContent = msg.text;
+  text.textContent = bodyText;
 
   meta.appendChild(sender);
   meta.appendChild(time);
@@ -186,33 +186,36 @@ function createMessageElement(msg) {
   return article;
 }
 
-function renderMoments() {
+async function renderMoments() {
+  momentsGrid.innerHTML = `<p class="message-text">Memuat momen kelas...</p>`;
+  let fileMoments = [];
+
+  try {
+    const response = await fetch("moments.json", { cache: "no-store" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    if (Array.isArray(data)) {
+      fileMoments = data;
+    }
+  } catch (err) {
+    console.warn("moments.json belum tersedia, memakai data cadangan:", err);
+    fileMoments = fallbackMoments;
+  }
+
+  const allMoments = [...sessionMoments, ...fileMoments];
   momentsGrid.innerHTML = "";
 
-  momentsList.forEach((moment) => {
-    const card = document.createElement("article");
-    card.className = "message-card";
+  if (allMoments.length === 0) {
+    momentsGrid.innerHTML = `<p class="message-text">Belum ada momen kelas yang ditampilkan.</p>`;
+    return;
+  }
 
-    const meta = document.createElement("div");
-    meta.className = "message-meta";
-
-    const title = document.createElement("span");
-    title.className = "sender-name";
-    title.textContent = `📸 ${moment.title}`;
-
-    const date = document.createElement("span");
-    date.className = "message-time";
-    date.textContent = moment.date;
-
-    const note = document.createElement("p");
-    note.className = "message-text";
-    note.textContent = moment.note;
-
-    meta.appendChild(title);
-    meta.appendChild(date);
-    card.appendChild(meta);
-    card.appendChild(note);
-
+  allMoments.forEach((moment) => {
+    const card = createCardElement(
+      `📸 ${moment.title}`,
+      moment.date || "2026",
+      moment.note
+    );
     momentsGrid.appendChild(card);
   });
 }
@@ -224,8 +227,7 @@ function renderCurrentChannel() {
   messageInput.placeholder = config.placeholder;
 
   menuButtons.forEach((btn) => {
-    const isActive = btn.dataset.channel === currentChannel;
-    btn.classList.toggle("active", isActive);
+    btn.classList.toggle("active", btn.dataset.channel === currentChannel);
   });
 
   if (config.isMoments) {
@@ -239,7 +241,9 @@ function renderCurrentChannel() {
 
     const list = channelMessages[currentChannel] || [];
     list.forEach((msg) => {
-      feedContainer.appendChild(createMessageElement(msg));
+      feedContainer.appendChild(
+        createCardElement(msg.sender, msg.time, msg.text)
+      );
     });
 
     feedContainer.scrollTop = feedContainer.scrollHeight;
@@ -271,7 +275,7 @@ messageForm.addEventListener("submit", (event) => {
   const timeLabel = formatCurrentTime();
 
   if (currentChannel === "momen") {
-    momentsList.unshift({
+    sessionMoments.unshift({
       title: `Catatan dari ${currentMember.name}`,
       date: timeLabel,
       note: text,
@@ -286,7 +290,8 @@ messageForm.addEventListener("submit", (event) => {
     renderCurrentChannel();
   }
 
-  // Jika firebaseConfig sudah diisi, di sinilah tempat mengirim data ke cloud
+  playBell();
+
   if (firebaseConfig.apiKey && firebaseConfig.projectId) {
     console.info("Firebase config terdeteksi; siap dihubungkan ke database online.");
   }
@@ -296,8 +301,9 @@ messageForm.addEventListener("submit", (event) => {
 });
 
 notifBtn.addEventListener("click", () => {
+  playBell();
   const activeTitle = CHANNELS[currentChannel]?.title || "PESTHREE-SMASA";
-  alert(`Kamu sedang berada di channel: ${activeTitle}`);
+  alert(`Notifikasi aktif untuk channel: ${activeTitle}`);
 });
 
 // ---------- Inisialisasi ----------
