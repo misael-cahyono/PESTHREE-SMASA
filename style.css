@@ -1,501 +1,391 @@
-/* =========================================
-   1. VARIABEL WARNA TEMA BAKERY PESTHREE
-   ========================================= */
+/* ============================================
+   PESTHREE-SMASA | Artisan Class Bakehouse
+   ============================================ */
+
 :root {
-    --bg-dough: #FFF8E7;        /* Krem Adonan (Latar Utama) */
-    --bg-sidebar: #4A3525;      /* Cokelat Roti Panggang */
-    --bg-sidebar-dark: #38271B; /* Cokelat Kopi Gelap */
-    --bg-card: #FFFFFF;         /* Putih Susu */
-    --accent-caramel: #D9822B;  /* Cokelat Karamel (Tombol Aktif) */
-    --accent-butter: #F4A261;   /* Kuning Mentega (Sorotan) */
-    --text-dark: #3E2723;       /* Teks Utama */
-    --text-light: #FDF6EC;      /* Teks di Sidebar Gelap */
-    --text-muted: #8D6E63;      /* Teks Sekunder */
-    --spotify-green: #1DB954;   /* Hijau Spotify */
+  --bg-sidebar: #4a2e1f;
+  --bg-sidebar-dark: #382216;
+  --bg-main: #fff8ee;
+  --bg-card: #fff1dc;
+  --bg-right: #fdf3e4;
+  --accent: #e5852f;
+  --accent-hover: #cf7220;
+  --text-light: #f8ece0;
+  --text-muted: #cbb39e;
+  --text-dark: #362216;
+  --border-soft: #ebd7c0;
+  --shadow-soft: 0 4px 12px rgba(74, 46, 31, 0.08);
+  --radius-md: 12px;
+  --radius-lg: 16px;
 }
 
 * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-    font-family: 'Nunito', sans-serif;
-    background-color: var(--bg-dough);
-    color: var(--text-dark);
-    height: 100vh;
-    overflow: hidden;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-dark);
+  min-height: 100vh;
 }
 
-h1, h2, h3, .brand-header {
-    font-family: 'Fredoka', sans-serif;
+/* Utilitas */
+.hidden {
+  display: none !important;
 }
 
-/* =========================================
-   2. MODAL REGISTRASI SEKALI PAKAI
-   ========================================= */
-.register-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background-color: rgba(56, 39, 27, 0.85);
-    backdrop-filter: blur(5px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-    padding: 20px;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 
-.register-card {
-    background-color: var(--bg-card);
-    width: 100%;
-    max-width: 400px;
-    padding: 30px 25px;
-    border-radius: 20px;
-    text-align: center;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-    border: 3px solid var(--accent-butter);
-    animation: popIn 0.3s ease;
+/* Layout Utama 3 Kolom */
+.app-layout {
+  display: grid;
+  grid-template-columns: 270px 1fr 260px;
+  min-height: 100vh;
 }
 
-@keyframes popIn {
-    from { transform: scale(0.9); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
-}
-
-.register-icon {
-    font-size: 3rem;
-    margin-bottom: 10px;
-}
-
-.register-card h2 {
-    color: var(--bg-sidebar);
-    font-size: 1.4rem;
-    margin-bottom: 8px;
-}
-
-.register-card p {
-    font-size: 0.9rem;
-    color: var(--text-muted);
-    margin-bottom: 20px;
-    line-height: 1.4;
-}
-
-.input-group {
-    text-align: left;
-    margin-bottom: 14px;
-    flex: 1;
-}
-
-.input-group label {
-    display: block;
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--text-dark);
-    margin-bottom: 5px;
-}
-
-.input-group input {
-    width: 100%;
-    padding: 11px 14px;
-    border: 1.5px solid #E0C9A6;
-    border-radius: 12px;
-    font-family: 'Nunito', sans-serif;
-    font-size: 0.95rem;
-    background-color: var(--bg-dough);
-    outline: none;
-}
-
-.input-group input:focus {
-    border-color: var(--accent-caramel);
-}
-
-.input-row {
-    display: flex;
-    gap: 12px;
-}
-
-.register-submit-btn {
-    width: 100%;
-    background-color: var(--accent-caramel);
-    color: #FFFFFF;
-    border: none;
-    padding: 13px;
-    border-radius: 12px;
-    font-family: 'Fredoka', sans-serif;
-    font-size: 1.05rem;
-    cursor: pointer;
-    margin-top: 8px;
-    transition: background 0.2s, transform 0.1s;
-}
-
-.register-submit-btn:hover {
-    background-color: #B8681B;
-}
-
-.register-submit-btn:active {
-    transform: scale(0.98);
-}
-
-/* =========================================
-   3. TATA LETAK 3 KOLOM (ALA DISCORD)
-   ========================================= */
-.app-container {
-    display: flex;
-    height: 100vh;
-    width: 100vw;
-}
-
-/* --- SIDEBAR KIRI --- */
+/* ---------- Sidebar Kiri ---------- */
 .sidebar-left {
-    width: 265px;
-    background-color: var(--bg-sidebar);
-    color: var(--text-light);
-    display: flex;
-    flex-direction: column;
-    padding: 20px 15px;
-    transition: transform 0.3s ease;
-    z-index: 100;
+  background-color: var(--bg-sidebar);
+  color: var(--text-light);
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .brand-header {
-    padding-bottom: 12px;
-    border-bottom: 1px solid rgba(255, 248, 231, 0.15);
-    margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-.brand-title-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+.brand-icon {
+  font-size: 2rem;
+  line-height: 1;
 }
 
-.brand-header h2 {
-    font-size: 1.2rem;
-    color: var(--accent-butter);
+.brand-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #f4a453;
+  letter-spacing: 0.4px;
 }
 
-.subtitle {
-    font-size: 0.8rem;
-    color: #D7CCC8;
+.brand-subtitle {
+  font-size: 0.8rem;
+  color: var(--text-muted);
 }
 
-.user-profile-box {
-    background-color: var(--bg-sidebar-dark);
-    padding: 10px 12px;
-    border-radius: 12px;
-    margin-bottom: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    border-left: 4px solid var(--accent-butter);
+.member-card {
+  background-color: var(--bg-sidebar-dark);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-md);
+  padding: 14px;
 }
 
-.user-badge-label {
-    font-size: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 0.8px;
-    color: var(--accent-butter);
+.member-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #f4a453;
+  letter-spacing: 0.6px;
+  margin-bottom: 4px;
 }
 
-.user-profile-box strong {
-    font-size: 0.95rem;
-    color: #FFFFFF;
+.member-name {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #fff;
 }
 
-.user-profile-box small {
-    font-size: 0.78rem;
-    color: #D7CCC8;
-}
-
-.close-sidebar-btn {
-    display: none;
-    background: none;
-    border: none;
-    color: var(--text-light);
-    font-size: 1.2rem;
-    cursor: pointer;
+.member-status {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 2px;
 }
 
 .menu-label {
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 1px;
-    color: #BCAAA4;
-    margin-bottom: 10px;
-    padding-left: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.8px;
+  margin-bottom: 10px;
+  padding-left: 6px;
 }
 
-.channel-list {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    overflow-y: auto;
+.menu-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.channel-btn {
-    background: transparent;
-    border: none;
-    color: #E0D5C8;
-    text-align: left;
-    padding: 10px 12px;
-    border-radius: 10px;
-    font-family: 'Nunito', sans-serif;
-    font-size: 0.92rem;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    transition: all 0.2s;
+.menu-btn {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: var(--text-light);
+  font-size: 0.93rem;
+  font-weight: 600;
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
 }
 
-.channel-btn:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-    color: #FFFFFF;
+.menu-btn:hover {
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
-.channel-btn.active {
-    background-color: var(--accent-caramel);
-    color: #FFFFFF;
+.menu-btn.active {
+  background-color: var(--accent);
+  color: #fff;
 }
 
-.notif-dot {
-    width: 8px;
-    height: 8px;
-    background-color: #FF5252;
-    border-radius: 50%;
-    display: none;
+.vibe-card {
+  margin-top: auto;
+  background-color: var(--bg-sidebar-dark);
+  border-radius: var(--radius-md);
+  padding: 14px;
 }
 
-.install-btn {
-    background-color: var(--accent-butter);
-    color: var(--bg-sidebar-dark);
-    border: none;
-    padding: 10px;
-    border-radius: 10px;
-    font-weight: 700;
-    margin-bottom: 12px;
-    cursor: pointer;
-    transition: transform 0.2s;
+.vibe-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 6px;
 }
 
-.install-btn:hover {
-    transform: scale(1.02);
+.vibe-link {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #4ade80;
+  text-decoration: none;
 }
 
-/* Widget Playlist Spotify */
-.spotify-widget {
-    background-color: var(--bg-sidebar-dark);
-    padding: 12px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    margin-top: auto;
+.vibe-link:hover {
+  text-decoration: underline;
 }
 
-.vinyl-icon {
-    font-size: 1.8rem;
-    animation: spinVinyl 6s linear infinite;
-}
-
-@keyframes spinVinyl {
-    100% { transform: rotate(360deg); }
-}
-
-.playlist-info {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.playlist-title {
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: #FFF;
-}
-
-.spotify-btn {
-    text-decoration: none;
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--spotify-green);
-}
-
-.spotify-btn:hover {
-    text-decoration: underline;
-}
-
-/* =========================================
-   4. AREA TENGAH (CHAT & GALERI)
-   ========================================= */
+/* ---------- Area Konten Tengah ---------- */
 .main-content {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    background-color: var(--bg-dough);
-    min-width: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: var(--bg-main);
+  border-right: 1px solid var(--border-soft);
 }
 
-.top-bar {
-    height: 60px;
-    background-color: var(--bg-card);
-    border-bottom: 2px solid #EFE4D2;
-    padding: 0 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+.channel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border-soft);
+  background-color: #fffaf2;
 }
 
-.top-bar-left, .top-bar-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+.channel-header h2 {
+  font-size: 1.2rem;
+  font-weight: 800;
 }
 
-.mobile-menu-btn {
-    display: none;
-    background: var(--bg-dough);
-    border: 1px solid #D7CCC8;
-    border-radius: 8px;
-    padding: 5px 10px;
-    font-size: 1.2rem;
-    cursor: pointer;
+.notif-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border-soft);
+  background-color: #ffefc8;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.2s ease;
 }
 
-.notif-btn, .edit-profile-btn {
-    background: var(--bg-dough);
-    border: 1px solid #E0C9A6;
-    border-radius: 50%;
-    width: 36px;
-    height: 36px;
-    cursor: pointer;
-    font-size: 1rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.2s;
+.notif-btn:hover {
+  background-color: #ffe3a3;
+  transform: scale(1.05);
 }
 
-.notif-btn:hover, .edit-profile-btn:hover {
-    background: var(--accent-butter);
-}
-
-.content-display {
-    flex: 1;
-    padding: 20px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+.feed-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .message-card {
-    background-color: var(--bg-card);
-    padding: 14px 18px;
-    border-radius: 16px;
-    box-shadow: 0 2px 6px rgba(74, 53, 37, 0.06);
-    max-width: 82%;
-    border-left: 4px solid var(--accent-butter);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  padding: 14px 18px;
+  box-shadow: var(--shadow-soft);
+  max-width: 720px;
 }
 
-.message-card.announcement {
-    background-color: #FFF3DC;
-    border-left: 5px solid var(--accent-caramel);
+.message-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
 }
 
-.msg-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 6px;
+.sender-name {
+  font-weight: 700;
+  color: #b85d19;
+  font-size: 0.92rem;
 }
 
-.sender {
-    font-weight: 700;
-    font-size: 0.9rem;
-    color: var(--accent-caramel);
+.message-time {
+  font-size: 0.78rem;
+  color: #8b725e;
 }
 
-.time {
-    font-size: 0.75rem;
-    color: var(--text-muted);
+.message-text {
+  line-height: 1.5;
+  font-size: 0.95rem;
 }
 
-.message-card p {
-    font-size: 0.95rem;
-    line-height: 1.45;
-    word-wrap: break-word;
+/* Etalase Momen */
+.moments-section {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
 }
 
-/* Etalase Momen (Grid Foto Polaroid) */
-.gallery-display {
-    flex: 1;
-    padding: 20px;
-    overflow-y: auto;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 20px;
-    align-content: start;
+.moments-section h3 {
+  margin-bottom: 14px;
+  font-size: 1.1rem;
 }
 
-.polaroid-card {
-    background: #FFFFFF;
-    padding: 12px 12px 18px 12px;
-    border-radius: 8px;
-    box-shadow: 0 4px 10px rgba(74, 53, 37, 0.12);
-    text-align: center;
-    transition: transform 0.2s;
+.moments-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
 }
 
-.polaroid-card:hover {
-    transform: rotate(-1deg) scale(1.03);
+/* Form Kirim Pesan */
+.message-form {
+  display: flex;
+  gap: 10px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--border-soft);
+  background-color: #fffaf2;
 }
 
-.polaroid-card img {
-    width: 100%;
-    height: 180px;
-    object-fit: cover;
-    border-radius: 4px;
-    margin-bottom: 10px;
+.message-input {
+  flex: 1;
+  padding: 12px 16px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  font-size: 0.95rem;
+  color: var(--text-dark);
+  background-color: #fff;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.polaroid-placeholder {
-    width: 100%;
-    height: 180px;
-    background-color: #F5E6CC;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 3rem;
-    border-radius: 4px;
-    margin-bottom: 10px;
+.message-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(229, 133, 47, 0.2);
 }
 
-.polaroid-caption {
-    font-family: 'Fredoka', sans-serif;
-    font-size: 0.9rem;
-    color: var(--text-dark);
+.send-btn {
+  background-color: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 12px 20px;
+  font-size: 0.93rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, transform 0.1s ease;
 }
 
-/* Kotak Ketik Pesan */
-.chat-input-area {
-    padding: 15px 20px;
-    background-color: var(--bg-card);
-    border-top: 2px solid #EFE4D2;
-    display: flex;
-    gap: 10px;
-    align-items: center;
+.send-btn:hover {
+  background-color: var(--accent-hover);
 }
 
-#messageInput {
-    flex: 1;
+.send-btn:active {
+  transform: scale(0.98);
+}
+
+/* ---------- Panel Kanan: Struktur Kelas ---------- */
+.sidebar-right {
+  background-color: var(--bg-right);
+  padding: 20px 18px;
+  overflow-y: auto;
+}
+
+.structure-title {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #7c624d;
+  letter-spacing: 0.7px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.structure-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.structure-list li {
+  background-color: #fff;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.structure-list li strong {
+  color: #8c4814;
+  display: block;
+  font-size: 0.78rem;
+  margin-bottom: 2px;
+}
+
+/* ---------- Responsif (Tablet & HP) ---------- */
+@media (max-width: 960px) {
+  .app-layout {
+    grid-template-columns: 230px 1fr;
+  }
+
+  .sidebar-right {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--border-soft);
+  }
+}
+
+@media (max-width: 680px) {
+  .app-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .main-content {
+    height: auto;
+    min-height: 70vh;
+    border-right: none;
+  }
+
+  .message-form {
     padding: 12px 16px;
+  }
+}
