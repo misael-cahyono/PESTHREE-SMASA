@@ -184,7 +184,6 @@ h1, h2, h3, .brand-header {
     color: #D7CCC8;
 }
 
-/* Kartu Anggota Aktif di Sidebar */
 .user-profile-box {
     background-color: var(--bg-sidebar-dark);
     padding: 10px 12px;
@@ -355,10 +354,10 @@ h1, h2, h3, .brand-header {
     align-items: center;
 }
 
-.top-bar-left {
+.top-bar-left, .top-bar-actions {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
 }
 
 .mobile-menu-btn {
@@ -371,7 +370,7 @@ h1, h2, h3, .brand-header {
     cursor: pointer;
 }
 
-.notif-btn {
+.notif-btn, .edit-profile-btn {
     background: var(--bg-dough);
     border: 1px solid #E0C9A6;
     border-radius: 50%;
@@ -385,7 +384,7 @@ h1, h2, h3, .brand-header {
     transition: background 0.2s;
 }
 
-.notif-btn:hover {
+.notif-btn:hover, .edit-profile-btn:hover {
     background: var(--accent-butter);
 }
 
